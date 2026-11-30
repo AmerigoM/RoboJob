@@ -4,6 +4,7 @@ import com.example.robojob.robojob.model.ApplicationStatus;
 import com.example.robojob.robojob.model.JobApplication;
 import com.example.robojob.robojob.service.JobApplicationService;
 import org.springframework.ai.mcp.annotation.McpTool;
+import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -47,5 +48,36 @@ public class JobApplicationMCPTools {
     )
     public List<JobApplication> getApplicationsByCompany(String company) {
         return service.getApplicationsByCompany(company);
+    }
+
+    @McpTool(
+            name = "create_application",
+            description = "Creates a new job application and returns the saved record with its generated id"
+    )
+    public JobApplication createApplication(
+            @McpToolParam(description = "The job application to create. Do not set the id.", required = true)
+            JobApplication application) {
+        application.setId(null); // make sure this is an insert, never an overwrite
+        return service.addJobApplication(application);
+    }
+
+    @McpTool(
+            name = "update_application",
+            description = "Updates an existing job application by id. Replaces all fields, so send the complete application."
+    )
+    public JobApplication updateApplication(
+            @McpToolParam(description = "Id of the application to update", required = true) Long id,
+            @McpToolParam(description = "The full updated application", required = true) JobApplication application) {
+        return service.updateJobApplication(id, application);
+    }
+
+    @McpTool(
+            name = "delete_application",
+            description = "Permanently deletes a job application by id. This cannot be undone."
+    )
+    public String deleteApplication(
+            @McpToolParam(description = "Id of the application to delete", required = true) Long id) {
+        service.deleteJobApplication(id);
+        return "Deleted job application with id " + id;
     }
 }
